@@ -31,18 +31,18 @@ else
     echo "I could not find that element in the database."
   else
     # Parse the element data
-    ATOMIC_NUMBER=$(echo $ELEMENT | cut -d'|' -f1)
-    SYMBOL=$(echo $ELEMENT | cut -d'|' -f2)
-    NAME=$(echo $ELEMENT | cut -d'|' -f3)
+    ATOMIC_NUMBER=$(echo "$ELEMENT" | cut -d'|' -f1)
+    SYMBOL=$(echo "$ELEMENT" | cut -d'|' -f2)
+    NAME=$(echo "$ELEMENT" | cut -d'|' -f3)
     
     # Get properties
     PROPERTIES=$($PSQL "SELECT t.type, p.atomic_mass, p.melting_point_celsius, p.boiling_point_celsius FROM properties p JOIN types t ON p.type_id = t.type_id WHERE p.atomic_number = $ATOMIC_NUMBER;")
     
     # Parse properties
-    TYPE=$(echo $PROPERTIES | cut -d'|' -f1)
-    MASS=$(echo $PROPERTIES | cut -d'|' -f2)
-    MELTING=$(echo $PROPERTIES | cut -d'|' -f3)
-    BOILING=$(echo $PROPERTIES | cut -d'|' -f4)
+    TYPE=$(echo "$PROPERTIES" | cut -d'|' -f1)
+    MASS=$(echo "$PROPERTIES" | cut -d'|' -f2)
+    MELTING=$(echo "$PROPERTIES" | cut -d'|' -f3)
+    BOILING=$(echo "$PROPERTIES" | cut -d'|' -f4)
     
     # Output the formatted result
     echo "The element with atomic number $ATOMIC_NUMBER is $NAME ($SYMBOL). It's a $TYPE, with a mass of $MASS amu. $NAME has a melting point of $MELTING celsius and a boiling point of $BOILING celsius."
