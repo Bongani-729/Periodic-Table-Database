@@ -8,18 +8,23 @@ PSQL="psql --username=freecodecamp --dbname=periodic_table -t --no-align -c"
 if [[ $# -eq 0 ]]; then
   echo "Please provide an element as an argument."
 else
-  # Check if the argument is a number, symbol, or name
-  # First try to find by atomic number
-  ELEMENT=$($PSQL "SELECT atomic_number, symbol, name FROM elements WHERE atomic_number = '$1';" 2>/dev/null)
+  # Store the input argument
+  INPUT="$1"
   
-  if [[ -z $ELEMENT ]]; then
-    # Try to find by symbol
-    ELEMENT=$($PSQL "SELECT atomic_number, symbol, name FROM elements WHERE symbol = '$1';" 2>/dev/null)
+  # Check if the argument is a number, symbol, or name
+  # First try to find by atomic number (only if input is numeric)
+  if [[ $INPUT =~ ^[0-9]+$ ]]; then
+    ELEMENT=$($PSQL "SELECT atomic_number, symbol, name FROM elements WHERE atomic_number = $INPUT;" 2>/dev/null)
   fi
   
   if [[ -z $ELEMENT ]]; then
-    # Try to find by name
-    ELEMENT=$($PSQL "SELECT atomic_number, symbol, name FROM elements WHERE name = '$1';" 2>/dev/null)
+    # Try to find by symbol (case-insensitive)
+    ELEMENT=$($PSQL "SELECT atomic_number, symbol, name FROM elements WHERE LOWER(symbol) = LOWER('$INPUT');" 2>/dev/null)
+  fi
+  
+  if [[ -z $ELEMENT ]]; then
+    # Try to find by name (case-insensitive)
+    ELEMENT=$($PSQL "SELECT atomic_number, symbol, name FROM elements WHERE LOWER(name) = LOWER('$INPUT');" 2>/dev/null)
   fi
   
   if [[ -z $ELEMENT ]]; then
